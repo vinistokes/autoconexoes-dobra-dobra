@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+{{FONTS}}
+:root{
+  --bg:#ffffff; --surface:#fafafa; --canvas:#ffffff; --fg:#000000; --mut:#555a6e; --bd:#d6d9e4;
+  --acc:#2f46c9; --crit:#c81e23; --g1:#008000; --g2:#6c006c; --g3:#e67300; --sl:#2355be;
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#000000; --surface:#0b0c10; --canvas:#000000; --fg:#ffffff; --mut:#9aa0b4; --bd:#262836;
+  --acc:#7b93ff; --crit:#ff5a5a; --g1:#3ee07f; --g2:#d08cff; --g3:#ffa94a; --sl:#5b9bff;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 'LM12','LMMath','Latin Modern Roman',Georgia,serif}
+.w{max-width:1180px;margin:0 auto;padding:18px 16px 28px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+h1{font-size:23px;font-weight:normal;margin:0}
+.sub{color:var(--mut);font-size:15px;margin-top:2px}
+.grid{display:grid;grid-template-columns:380px 1fr;gap:14px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--bd);border-radius:8px;padding:12px}
+.card+.card{margin-top:12px}
+.card h2{font-size:16px;font-weight:bold;margin:0 0 6px}
+canvas{width:100%;display:block;background:var(--canvas);border-radius:4px}
+#cp{cursor:crosshair;touch-action:none}
+label{display:flex;justify-content:space-between;font-size:15px;margin-top:8px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+button{font:14px 'LM12','LMMath',Georgia,serif;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:5px;padding:4px 9px;cursor:pointer;margin:4px 4px 0 0}
+button:hover{border-color:var(--acc)}
+button.p{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.row{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:15px}
+.lbl{font-size:14px;color:var(--mut);margin-top:10px}
+#reg{font-size:16px;margin-bottom:4px}
+.st{list-style:none;margin:4px 0 0;padding:0}
+.st li{padding:3px 0 3px 20px;position:relative}
+.st li:before{content:"";position:absolute;left:3px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--c,var(--mut))}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut);margin-top:8px}
+.lg span:before{content:"";display:inline-block;width:18px;height:3px;margin-right:5px;vertical-align:middle;background:var(--c)}
+.info p{margin:4px 0}.info .f{text-align:center;margin:6px 0}.info .n{color:var(--mut);font-size:14px}
+footer{color:var(--mut);font-size:13px;margin-top:14px}
+</style>
+</head>
+<body><div class="w">
+<header>
+  <div><h1>{{H1}}</h1><div class="sub">{{SUB}}</div></div>
+  <button id="thm">Tema escuro</button>
+</header>
+<div class="grid">
+  <div>
+    <div class="card">
+      <h2>Plano de parâmetros (&alpha;, &beta;)</h2>
+      <canvas id="cp"></canvas>
+      <label><span>&alpha;</span><b id="va"></b></label><input id="sa" type="range">
+      <label><span>&beta;</span><b id="vb"></b></label><input id="sb" type="range">
+      <label><span>Velocidade</span><b id="vv">0.35&times;</b></label><input id="sv" type="range" min="0.05" max="1.5" step="0.05" value="0.35">
+      <button class="p" id="play">&#9654; Animar</button><button id="orig">&alpha; = &beta; = 0</button>
+      <div class="row"><input type="checkbox" id="pz" checked><span>parar ao cruzar uma curva de bifurcação</span></div>
+      <div class="lbl">Ir para:</div><div id="goto"></div>
+    </div>
+    <div class="card info"><h2>Modelo</h2><div id="info"></div></div>
+  </div>
+  <div>
+    <div class="card"><h2>Retrato de fase local</h2><canvas id="cf"></canvas>
+      <div class="lg">{{LEGEND}}</div></div>
+    <div class="card"><h2>Dinâmica atual</h2><div id="reg"></div><ul class="st" id="st"></ul></div>
+  </div>
+</div>
+<footer>{{FOOTER}}</footer>
+</div>
+<script>
+{{MODEL}}
+document.getElementById('info').innerHTML = M.info;
+</script>
+<script>
+{{CORE}}
+</script>
+</body></html>
