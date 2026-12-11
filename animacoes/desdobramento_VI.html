@@ -520,12 +520,14 @@ function loop(t) {
 }
 
 // ---------- tema ----------
-function theme(t) { document.documentElement.setAttribute('data-theme', t); $('thm').textContent = t === 'dark' ? 'Tema claro' : 'Tema escuro'; draw(); }
+const TKEY = 'autoconexoes-tema';
+function theme(t) { document.documentElement.setAttribute('data-theme', t); $('thm').textContent = t === 'dark' ? 'Tema claro' : 'Tema escuro'; try { localStorage.setItem(TKEY, t); } catch (e) {} draw(); }
 $('thm').onclick = () => theme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
 
 addEventListener('resize', fit);
 new ResizeObserver(fit).observe(document.querySelector('.grid'));
 fit();
+try { if (localStorage.getItem(TKEY) === 'dark') theme('dark'); } catch (e) {}
 if (document.fonts) document.fonts.ready.then(draw);
 
 </script>
