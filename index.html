@@ -27,7 +27,9 @@ button:hover{border-color:var(--acc)}
 <p>Os códigos que geram os retratos de fase numéricos do Capítulo 4 estão na pasta <code>codigos</code> do repositório.</p>
 </div>
 <script>
-const b=document.getElementById('thm');
-b.onclick=()=>{const d=document.documentElement,t=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',t);b.textContent=t==='dark'?'Tema claro':'Tema escuro';};
+const b=document.getElementById('thm'),K='autoconexoes-tema';
+function tema(t){document.documentElement.setAttribute('data-theme',t);b.textContent=t==='dark'?'Tema claro':'Tema escuro';try{localStorage.setItem(K,t);}catch(e){}}
+b.onclick=()=>tema(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+try{if(localStorage.getItem(K)==='dark')tema('dark');}catch(e){}
 </script>
 </body></html>
