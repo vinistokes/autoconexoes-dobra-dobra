@@ -1,23 +1,33 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Autoconexões de uma singularidade dobra-dobra: material complementar</title>
 <style>
-body{margin:0;background:#fff;color:#000;font:17px/1.5 Georgia,'Latin Modern Roman',serif}
+:root{--bg:#ffffff;--fg:#000000;--mut:#555a6e;--bd:#d6d9e4;--acc:#2f46c9;color-scheme:light}
+[data-theme="dark"]{--bg:#000000;--fg:#ffffff;--mut:#9aa0b4;--bd:#262836;--acc:#7b93ff;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 Georgia,'Latin Modern Roman',serif}
 .w{max-width:760px;margin:0 auto;padding:32px 18px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 h1{font-weight:normal;font-size:26px;margin:0 0 4px}
-.sub{color:#555a6e;margin-bottom:24px}
-a.card{display:block;border:1px solid #d6d9e4;border-radius:8px;padding:14px 16px;margin:12px 0;color:#000;text-decoration:none}
-a.card:hover{border-color:#2f46c9}
-a.card b{color:#2f46c9}
+.sub{color:var(--mut);margin-bottom:24px}
+a.card{display:block;border:1px solid var(--bd);border-radius:8px;padding:14px 16px;margin:12px 0;color:var(--fg);text-decoration:none}
+a.card:hover{border-color:var(--acc)}
+a.card b{color:var(--acc)}
+button{font:14px Georgia,'Latin Modern Roman',serif;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:5px;padding:4px 9px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--acc)}
 </style>
 </head>
 <body><div class="w">
-<h1>Autoconexões de uma singularidade dobra-dobra em Sistemas de Filippov</h1>
+<header><h1>Autoconexões de uma singularidade dobra-dobra em Sistemas de Filippov</h1><button id="thm">Tema escuro</button></header>
 <div class="sub">Material complementar da dissertação de mestrado de Vinícius Augusto Pereira dos Santos (IME/UFG, 2027).</div>
 <a class="card" href="animacoes/desdobramento_VVA.html"><b>Caso visível-visível do tipo A</b><br>Animação interativa do diagrama de bifurcação da Seção 3.1.</a>
 <a class="card" href="animacoes/desdobramento_VI.html"><b>Caso visível-invisível</b><br>Animação interativa do diagrama de bifurcação da Seção 3.2.</a>
 <p>Os códigos que geram os retratos de fase numéricos do Capítulo 4 estão na pasta <code>codigos</code> do repositório.</p>
-</div></body></html>
+</div>
+<script>
+const b=document.getElementById('thm');
+b.onclick=()=>{const d=document.documentElement,t=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',t);b.textContent=t==='dark'?'Tema claro':'Tema escuro';};
+</script>
+</body></html>
