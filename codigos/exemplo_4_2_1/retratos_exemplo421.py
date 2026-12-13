@@ -25,8 +25,19 @@ LW_FUNDO, ALPHA_FUNDO, LW_ORB, LW_CICLO, LW_SIGMA, LW_DESLIZE = 0.45, 0.45, 0.95
 CM = 1 / 2.54
 TAM_PAINEL = (0.47 * 15 * CM, 0.47 * 15 * CM * 0.78)
 TAM_Z0 = (0.72 * 15 * CM, 0.72 * 15 * CM * 0.70)
-MARGEM_IN = dict(esq=0.42, dir=0.06, baixo=0.36, cima=0.06)
+MARGEM_IN = dict(esq=0.30, dir=0.06, baixo=0.23, cima=0.06)   # sem os rótulos x e y
 SEP_FUNDO, SOBRA_MIN = 0.10, 0.09
+
+
+def liga_zoom(ax, axi, cor="0.35", lw=0.6):
+    """Moldura da regiao ampliada e ligacao dos 4 vertices aos vertices correspondentes da lupa."""
+    from matplotlib.patches import ConnectionPatch
+    (x0, x1), (y0, y1) = axi.get_xlim(), axi.get_ylim()
+    ax.indicate_inset((x0, y0, x1 - x0, y1 - y0), edgecolor=cor, linewidth=lw, alpha=1.0)
+    for (xd, yd), (xa, ya) in (((x0, y0), (0, 0)), ((x1, y0), (1, 0)), ((x0, y1), (0, 1)), ((x1, y1), (1, 1))):
+        cp = ConnectionPatch(xyA=(xd, yd), coordsA=ax.transData, xyB=(xa, ya), coordsB=axi.transAxes,
+                             color=cor, linewidth=lw, zorder=4.5)
+        ax.add_artist(cp)    # atrás da lupa: o trecho que vai aos cantos de trás fica escondido pela caixa
 
 def _virg(v, pos=None):
     if abs(v) < 1e-12: return r"$0$"
@@ -187,7 +198,6 @@ def desenha(ax, caso, a, b, esc, extra=None):
     ax.xaxis.set_major_formatter(FuncFormatter(_virg))
     ax.yaxis.set_major_formatter(FuncFormatter(_virg))
     if J["yticks"]: ax.yaxis.set_major_locator(FixedLocator(J["yticks"]))
-    ax.set_xlabel(r"$x$", labelpad=0.5); ax.set_ylabel(r"$y$", labelpad=0.5)
 
 # ---------------- fundo ----------------
 EIXO_IN = [1.0, 1.0]
@@ -274,6 +284,29 @@ def salvar(caminho, caso, a, b, esc, tam, extra=None):
 
 
 
+
+def centro_seta_sigma(axi, l0, l1, zy):
+    """Centro da seta de Sigma: no meio de [l0, l1], salvo se ali ela encostar numa órbita da lupa;
+    nesse caso, o ponto livre mais próximo do meio. Devolve o subintervalo centrado nesse ponto."""
+    curvas = []
+    for ln in axi.get_lines():
+        xs, ys = np.asarray(ln.get_xdata(), float), np.asarray(ln.get_ydata(), float)
+        if len(xs) > 10:
+            m = np.isfinite(xs) & np.isfinite(ys); xs, ys = xs[m], ys[m]
+            o = np.argsort(xs); curvas.append((xs[o], ys[o]))
+    def folga(xc):
+        d = 1.0
+        for xs, ys in curvas:
+            if len(xs) and xs[0] <= xc <= xs[-1]:
+                d = min(d, abs(np.interp(xc, xs, ys)) / (zy[1] - zy[0]))
+        return d
+    cand = np.linspace(l0 + 0.25 * (l1 - l0), l1 - 0.25 * (l1 - l0), 41)
+    meio = 0.5 * (l0 + l1)
+    livres = [c for c in cand if folga(c) >= 0.10]
+    xc = min(livres, key=lambda c: abs(c - meio)) if livres else max(cand, key=folga)
+    h = min(xc - l0, l1 - xc)
+    return xc - h, xc + h
+
 def canto_lupa(ax, w, h):
     """Lupa no canto inferior esquerdo; vai para o direito só se a esquerda esconder parte das curvas."""
     T = ax.transData + ax.transAxes.inverted(); melhor = None
@@ -294,7 +327,7 @@ def lupa_vi(ax, caso, a, b):
     """Lupa linear em torno do segmento entre as dobras, posta no interior dos ciclos."""
     lo, hi = min(0.0, 2 * a), max(0.0, 2 * a)
     zx = (lo - 0.8, hi + 0.8); zy = (-1.9, 1.6)
-    axi = ax.inset_axes(canto_lupa(ax, 0.31, 0.27))
+    axi = ax.inset_axes(canto_lupa(ax, 0.40, 0.30))
     # fundo linear dentro da lupa
     xg = np.linspace(*zx, 200)
     for H, y0, y1 in ((lambda X, Y: Y - X * X / 2, 0.0, zy[1]),
@@ -327,11 +360,11 @@ def lupa_vi(ax, caso, a, b):
                     setinha(axi, x[bl], y[bl], ln.get_color(), 0.5, escala=7.0, z=ln.get_zorder() + 0.5)
     if abs(a) > 1e-12:
         l0, l1 = min(0, a), max(0, a)
-        axi.set_xlim(*zx); seta_sigma(axi, l0, l1, 0.31 * EIXO_IN[0], escala=7.0, z=9)
+        axi.set_xlim(*zx); m0, m1 = centro_seta_sigma(axi, l0, l1, zy); seta_sigma(axi, m0, m1, 0.40 * EIXO_IN[0], escala=7.0, z=9)
     axi.set_xlim(*zx); axi.set_ylim(*zy); axi.set_xticks([]); axi.set_yticks([])
     axi.set_facecolor("white"); axi.set_zorder(20)
     for sp in axi.spines.values(): sp.set_linewidth(0.6); sp.set_edgecolor("0.35")
-    ax.indicate_inset_zoom(axi, edgecolor="0.35", linewidth=0.6, alpha=1.0)
+    liga_zoom(ax, axi)
 
 
 # ---------------- casos ----------------
