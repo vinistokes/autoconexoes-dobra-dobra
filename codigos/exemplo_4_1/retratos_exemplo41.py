@@ -33,7 +33,7 @@ from scipy.optimize import brentq, minimize_scalar
 CM = 1 / 2.54
 TAM_PAINEL = (0.47 * 15 * CM, 0.47 * 15 * CM * 0.70)
 TAM_Z0 = (0.62 * 15 * CM, 0.62 * 15 * CM * 0.66)
-MARGEM_IN = dict(esq=0.46, dir=0.06, baixo=0.36, cima=0.06)
+MARGEM_IN = dict(esq=0.34, dir=0.06, baixo=0.23, cima=0.06)   # sem os rótulos x e y
 
 plt.rcParams.update({
     "font.family": "serif",
@@ -73,6 +73,17 @@ LW_DESLIZE = 1.9
 
 
 # Números com vírgula decimal
+
+def liga_zoom(ax, axi, cor="0.35", lw=0.6):
+    """Moldura da regiao ampliada e ligacao dos 4 vertices aos vertices correspondentes da lupa."""
+    from matplotlib.patches import ConnectionPatch
+    (x0, x1), (y0, y1) = axi.get_xlim(), axi.get_ylim()
+    ax.indicate_inset((x0, y0, x1 - x0, y1 - y0), edgecolor=cor, linewidth=lw, alpha=1.0)
+    for (xd, yd), (xa, ya) in (((x0, y0), (0, 0)), ((x1, y0), (1, 0)), ((x0, y1), (0, 1)), ((x1, y1), (1, 1))):
+        cp = ConnectionPatch(xyA=(xd, yd), coordsA=ax.transData, xyB=(xa, ya), coordsB=axi.transAxes,
+                             color=cor, linewidth=lw, zorder=4.5)
+        ax.add_artist(cp)    # atrás da lupa: o trecho que vai aos cantos de trás fica escondido pela caixa
+
 def _virgula(v, pos=None):
     if abs(v) < 1e-12:
         return r"$0$"
@@ -467,10 +478,8 @@ def desenha_retrato(ax, cid, alpha, beta, janela, extra=None, inset=True):
     fundo(ax, alpha, beta, xlim, ylim)
 
     # 8) lupa sobre [0, alpha] onde as órbitas quase coincidem
-    if inset and cid in ZOOM:
-        lupa_v2(ax, cid, alpha, beta, x_e, est)
-    elif inset and cid in ZOOM_GERAL:
-        lupa_v3(ax, cid, alpha, beta)
+    if inset and (cid in ZOOM or cid in ZOOM_GERAL):
+        lupa_v4(ax, cid, alpha, beta)   # lupa ampliada, setas de Sigma longe das órbitas
 
     ax.set_xlim(*xlim)
     ax.set_ylim(*ylim)
@@ -478,8 +487,6 @@ def desenha_retrato(ax, cid, alpha, beta, janela, extra=None, inset=True):
     ax.yaxis.set_major_locator(MaxNLocator(4))
     ax.xaxis.set_major_formatter(FMT)
     ax.yaxis.set_major_formatter(FMT)
-    ax.set_xlabel(r"$x$", labelpad=0.5)
-    ax.set_ylabel(r"$y$", labelpad=0.5)
 
 def lupa(ax, cid, alpha, beta, x_e, est):
     axi = ax.inset_axes([0.025, 0.035, 0.46, 0.36])
@@ -536,8 +543,10 @@ def lupa_v2(ax, cid, alpha, beta, x_e, est):
                     linewidths=LW_FUNDO, linestyles="solid", alpha=ALPHA_FUNDO, zorder=1)
     axi.axhline(0.0, color="black", lw=LW_SIGMA, zorder=2)
     axi.plot([0.0, alpha], [0, 0], color="black", lw=LW_DESLIZE + 0.6, zorder=3, solid_capstyle="butt")
+    _p_salvo, _PSETA["p"] = _PSETA["p"], None   # na lupa, seta no meio de cada trecho
     seta_sigma(axi, 0.0, p_eq, +1, "black", escala=7.0)
     seta_sigma(axi, p_eq, alpha, -1, "black", escala=7.0)
+    _PSETA["p"] = _p_salvo
     if cid == "R4":
         axi.plot([x_e, alpha], [0, 0], color=COR["conexao"], lw=LW_DESLIZE + 0.6, zorder=8, solid_capstyle="butt")
     if cid == "R3":
@@ -562,7 +571,7 @@ def lupa_v2(ax, cid, alpha, beta, x_e, est):
     axi.set_facecolor("white"); axi.set_zorder(20)
     for sp in axi.spines.values():
         sp.set_linewidth(0.6); sp.set_edgecolor("0.35")
-    ax.indicate_inset_zoom(axi, edgecolor="0.35", linewidth=0.6, alpha=1.0)
+    liga_zoom(ax, axi)
 
 
 def lupa_v3(ax, cid, alpha, beta):
@@ -631,14 +640,107 @@ def lupa_v3(ax, cid, alpha, beta):
     a0, a1 = min(0.0, alpha), max(0.0, alpha)
     sgn = +1 if alpha < 0 else -1
     # (maiores que no retrato, para aparecerem sobre o traço grosso do segmento)
+    _p_salvo, _PSETA["p"] = _PSETA["p"], None   # na lupa, seta no meio de cada trecho
     seta_sigma(axi, a0, p_eq, -sgn, "black", escala=10.0)
     seta_sigma(axi, p_eq, a1, +sgn, "black", escala=10.0)
+    _PSETA["p"] = _p_salvo
     axi.set_xlim(*zx); axi.set_ylim(*zy)
     axi.set_xticks([]); axi.set_yticks([])
     axi.set_facecolor("white"); axi.set_zorder(20)
     for sp in axi.spines.values():
         sp.set_linewidth(0.6); sp.set_edgecolor("0.35")
-    ax.indicate_inset_zoom(axi, edgecolor="0.35", linewidth=0.6, alpha=1.0)
+    liga_zoom(ax, axi)
+
+
+
+def lupa_v4(ax, cid, alpha, beta):
+    """Lupa ampliada (teste, alpha > 0, beta = 0): [0, alpha] ocupa quase toda a largura, sem fundo."""
+    if alpha > 0:
+        caixa = [0.02, 0.03, 0.58, 0.35]
+        zx, zy = (-0.012, alpha + 0.012), (-0.0009, 0.0012)   # retângulo de origem comparável ao dos casos alpha < 0
+    else:
+        caixa = [0.018, 0.025, 0.38, 0.38]
+        zx, zy = (alpha - 0.010, 0.010), (-0.0032, 0.0032)
+    axi = ax.inset_axes(caixa)
+    _curvas_lupa = []
+    p_eq = find_pseudo_eq(alpha, beta)
+    _PSETA["w"], _PSETA["wpt"] = zx[1] - zx[0], caixa[2] * EIXO_IN[0] * 72
+    # fundo: curvas de nível das integrais primeiras dentro da lupa
+    xg = np.linspace(*zx, 240)
+    for H, y0, y1 in ((lambda X, Y: H_X(X, Y), 0.0, zy[1]),
+                      (lambda X, Y: H_Y(X, Y, alpha, beta), zy[0], 0.0)):
+        Xg, Yg = np.meshgrid(xg, np.linspace(y0, y1, 140)); Z = H(Xg, Yg)
+        axi.contour(Xg, Yg, Z, levels=np.linspace(Z.min(), Z.max(), 9)[1:-1], colors=COR["fundo"],
+                    linewidths=LW_FUNDO, linestyles="solid", alpha=ALPHA_FUNDO, zorder=1)
+    # curvas do retrato (zorder >= 3), recalculadas com mais pontos dentro da lupa
+    for ln in ax.get_lines():
+        z = ln.get_zorder()
+        if z < 3:
+            continue
+        x = np.asarray(ln.get_xdata(), float); y = np.asarray(ln.get_ydata(), float)
+        mk = ln.get_marker()
+        if mk not in (None, "None", "", " "):
+            axi.plot(x, y, "o", ms=3.6, mew=ln.get_markeredgewidth(), color=ln.get_color(),
+                     mfc=ln.get_markerfacecolor(), zorder=z)
+            continue
+        if len(x) == 2 and x[0] == 0 and x[1] == 1:          # Sigma (axhline)
+            axi.axhline(0.0, color="black", lw=LW_SIGMA, zorder=2)
+            continue
+        if len(x) == 2:                                      # trechos sobre Sigma
+            axi.plot(x, y, color=ln.get_color(), lw=ln.get_linewidth() + 0.6, zorder=z,
+                     solid_capstyle="butt")
+            continue
+        # interpola no intervalo visível para a curva ficar lisa na ampliação
+        m = ~np.isnan(y)
+        if m.sum() < 4:
+            continue
+        xv, yv = x[m], y[m]
+        ordem = np.argsort(xv); xv, yv = xv[ordem], yv[ordem]
+        lo, hi = max(xv[0], zx[0]), min(xv[-1], zx[1])
+        if hi <= lo:
+            continue
+        xf = np.linspace(lo, hi, 600); yf = np.interp(xf, xv, yv)
+        dentro = (yf > zy[0]) & (yf < zy[1])
+        if dentro.sum() < 10:
+            continue
+        axi.plot(xf, yf, color=ln.get_color(), lw=ln.get_linewidth(), zorder=z,
+                 solid_capstyle="round")
+        _curvas_lupa.append((xf, yf))
+        # seta no maior trecho visível, orientada pelo campo
+        idx = np.where(dentro)[0]
+        bl = max(np.split(idx, np.where(np.diff(idx) > 1)[0] + 1), key=len)
+        if len(bl) < 40 or np.max(np.abs(yf[bl])) < 0.12 * (zy[1] - zy[0]):
+            continue
+        i = bl[int(0.5 * len(bl))]
+        u, v = X_field(xf[i], yf[i]) if yf[i] > 0 else Y_field(xf[i], yf[i], alpha, beta)
+        st = +1 if (xf[i + 1] - xf[i]) * u + (yf[i + 1] - yf[i]) * v >= 0 else -1
+        seta(axi, (xf[i], yf[i]), (xf[i + st], yf[i + st]), ln.get_color(), escala=7.0, lw=0.6, zorder=9)
+    # setas sobre Sigma, no mesmo sentido do retrato
+    a0, a1 = min(0.0, alpha), max(0.0, alpha)
+    sgn = +1 if alpha < 0 else -1
+    # (maiores que no retrato, para aparecerem sobre o traço grosso do segmento)
+    _p_salvo, _PSETA["p"] = _PSETA["p"], None   # na lupa, seta no meio de cada trecho
+    def _folga(xc):   # distância vertical (em fração da altura da lupa) da curva mais próxima de Sigma em xc
+        d = 1.0
+        for xs, ys in _curvas_lupa:
+            if xs[0] <= xc <= xs[-1]:
+                d = min(d, abs(np.interp(xc, xs, ys)) / (zy[1] - zy[0]))
+        return d
+    for lo, hi, dr in ((a0, p_eq, -sgn), (p_eq, a1, +sgn)):
+        cand = np.linspace(lo + 0.25 * (hi - lo), hi - 0.25 * (hi - lo), 41)
+        meio = 0.5 * (lo + hi)
+        livres = [c for c in cand if _folga(c) >= 0.10]   # pontos em que nenhuma órbita encosta na seta
+        # no meio do trecho, salvo se lá a seta encostar numa órbita: então o ponto livre mais próximo do meio
+        xc = min(livres, key=lambda c: abs(c - meio)) if livres else max(cand, key=_folga)
+        h = 0.5 * min(xc - lo, hi - xc)
+        seta_sigma(axi, xc - h, xc + h, dr, "black", escala=10.0)
+    _PSETA["p"] = _p_salvo
+    axi.set_xlim(*zx); axi.set_ylim(*zy)
+    axi.set_xticks([]); axi.set_yticks([])
+    axi.set_facecolor("white"); axi.set_zorder(20)
+    for sp in axi.spines.values():
+        sp.set_linewidth(0.6); sp.set_edgecolor("0.35")
+    liga_zoom(ax, axi)
 
 
 # ---------------------------------------------------------------------
