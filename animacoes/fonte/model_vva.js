@@ -156,10 +156,10 @@ M.portrait = (g, W, H, al, be) => {
   lab(g, T(X0 + 0.15, Y1)[0], T(0, Y1 - 0.35)[1], 'Σ', '', '+', 15, CV('--mut'), {upright: 1});
   lab(g, T(X0 + 0.15, Y0)[0], T(0, Y0 + 0.2)[1], 'Σ', '', '−', 15, CV('--mut'), {upright: 1});
   const ps = TH * al, z = zerosVVA(al, be), lo = Math.max(0, al), cur = onCurve(al, be);
-  // segmento entre as dobras (escape ou deslize), em preto
+  // segmento entre as dobras (Sigma^e em rosa, Sigma^s em ciano)
   const dcol = {o: fg, a: fg, p: fg};
-  if (al > 0) { seg(g, P(0), P(ps), fg, lw.sl, [0.8]); seg(g, P(al), P(ps), fg, lw.sl, [0.8]); }
-  if (al < 0) { seg(g, P(ps), P(0), fg, lw.sl, [0.8]); seg(g, P(ps), P(al), fg, lw.sl, [0.8]); }
+  if (al > 0) { seg(g, P(0), P(ps), CV('--se'), lw.sl, [0.8]); seg(g, P(al), P(ps), CV('--se'), lw.sl, [0.8]); }
+  if (al < 0) { seg(g, P(ps), P(0), CV('--ss'), lw.sl, [0.8]); seg(g, P(ps), P(al), CV('--ss'), lw.sl, [0.8]); }
   // órbitas pelas dobras (pretas) e pequenos trechos que chegam/saem das dobras
   path(g, up(0, PX_(0, be)), fg, lw.orb, [0.55]);
   path(g, dn(-be / 2, al), fg, lw.orb, [0.5]);

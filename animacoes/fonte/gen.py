@@ -7,10 +7,12 @@ core = (D / 'core.js').read_text()
 
 LEG = {
     'vva': [('--crit', 'Σ-policiclo (Γ<sub>0</sub> e críticos)'), ('--g1', 'γ<sub>1</sub> estável'), ('--g2', 'γ<sub>2</sub> instável'),
-            ('--g3', 'γ<sub>3</sub> semiestável'), ('--sl', 'ciclos e conexões com deslize ou escape')],
-    'vi': [('--crit', 'Γ<sub>0</sub> e ciclo clássico em Σ<sup>+</sup>'), ('--g1', 'γ<sub>1</sub> estável'),
+            ('--g3', 'γ<sub>3</sub> semiestável'), ('--sl', 'ciclos e conexões com deslize ou escape'),
+            ('--ss', 'região deslizante Σ<sup>s</sup>'), ('--se', 'região de escape Σ<sup>e</sup>')],
+    'vi': [('--crit', 'Γ<sub>0</sub> e ciclo limite em Σ<sup>+</sup>'), ('--g1', 'γ<sub>1</sub> estável'),
            ('--g2', 'γ<sub>2</sub> instável, ciclo de escape e policiclo de β<sub>2</sub>'), ('--g3', 'γ<sub>3</sub> semiestável'),
-           ('--sl', 'ciclo deslizante e policiclo de β<sub>3</sub>')],
+           ('--sl', 'ciclo deslizante e policiclo de β<sub>3</sub>'),
+           ('--ss', 'região deslizante Σ<sup>s</sup>'), ('--se', 'região de escape Σ<sup>e</sup>')],
 }
 CFG = {
     'vva': dict(title='Autoconexão dobra-dobra VV-A: desdobramento',

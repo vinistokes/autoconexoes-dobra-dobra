@@ -66,7 +66,7 @@ M.classify = (al, be) => {
   else if (al > 0) it.push(['--fg', 'Dobra visível de <i>X</i> em (0, 0) e dobra invisível de <i>Y</i> em (&alpha;, 0); região de escape &Sigma;<sup>e</sup> = (0, &alpha;), sem pseudo-equilíbrios.']);
   else it.push(['--fg', 'Dobra visível de <i>X</i> em (0, 0) e dobra invisível de <i>Y</i> em (&alpha;, 0); região deslizante &Sigma;<sup>s</sup> = (&alpha;, 0), sem pseudo-equilíbrios.']);
   if (al === 0 && be === 0) { it.push(['--crit', '&Sigma;-policiclo &Gamma;<sub>0</sub> tangente a &Sigma; em (0, 0), estável (<i>L</i><sub>0</sub> &gt; 0).']); return {where, items: it}; }
-  if (be > 0) it.push(['--crit', 'Ciclo limite clássico hiperbólico estável em &Sigma;<sup>+</sup>.']);
+  if (be > 0) it.push(['--crit', 'Ciclo limite hiperbólico estável em &Sigma;<sup>+</sup>.']);
   if (be === 0) it.push(['--crit', '&Sigma;-policiclo em &Sigma;<sup>+</sup> tangente a &Sigma; em (0, 0).']);
   const z = zerosVI(al, be), hi = Math.min(0, 2 * al);
   if (cur === '1') it.push(['--g3', 'Ciclo costurante semiestável &gamma;<sub>3</sub>: atrai as órbitas externas e repele as internas.']);
@@ -136,9 +136,9 @@ M.portrait = (g, W, H, al, be) => {
   lab(g, T(X0 + 0.15, 0)[0], T(0, Y0 + 0.15)[1], 'Σ', '', '−', 15, CV('--mut'), {upright: 1});
   const cur = onCurve(al, be), dc = {o: fg, a: fg};
   // região de escape / deslizante (desliza para a direita)
-  if (al > 0) seg(g, P(0), P(al), fg, lw.sl, [0.55]);
-  if (al < 0) seg(g, P(al), P(0), fg, lw.sl, [0.55]);
-  // Gamma (ciclo clássico em Sigma+) ou Gamma_0 tangente
+  if (al > 0) seg(g, P(0), P(al), CV('--se'), lw.sl, [0.55]);
+  if (al < 0) seg(g, P(al), P(0), CV('--ss'), lw.sl, [0.55]);
+  // Gamma (ciclo limite em Sigma+) ou Gamma_0 tangente
   if (be >= 0) {
     path(g, circle(0, cy0, R0), cs.crit, lw.cyc, [0.12, 0.62]);
     if (be === 0) dc.o = cs.crit;
@@ -148,7 +148,7 @@ M.portrait = (g, W, H, al, be) => {
     const x1 = -Math.sqrt(be / K);
     path(g, loop(0, x1), fg, lw.orb, [0.3, 0.75]);
     if (x1 < al && !(al < 0 && be > C('3')(al))) path(g, under(x1), fg, lw.orb, [0.5]);
-  } else if (be > 0) {          // espirala para o ciclo clássico
+  } else if (be > 0) {          // espirala para o ciclo limite
     path(g, polar(-Math.PI / 2, 2.6 * Math.PI, t => R0 + (cy0 - R0) * Math.exp(-2.2 * t), 140), fg, lw.orb, [0.12, 0.45]);
     // órbita estável da dobra, W^s(0): vem de v0 = sqrt(beta/(-ell)) e chega tangente a 0
     const v0 = Math.sqrt(be / -ELL);
