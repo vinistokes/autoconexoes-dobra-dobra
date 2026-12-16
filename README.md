@@ -13,14 +13,14 @@ As animações são páginas HTML autocontidas: basta abri-las em um navegador, 
 | [`animacoes/desdobramento_VVA.html`](animacoes/desdobramento_VVA.html) | Caso visível-visível do tipo A (Seção 3.1) |
 | [`animacoes/desdobramento_VI.html`](animacoes/desdobramento_VI.html) | Caso visível-invisível (Seção 3.2) |
 
-Se o GitHub Pages estiver ativado para este repositório, as páginas também podem ser abertas diretamente pelo link `https://<usuário>.github.io/<repositório>/`.
+As páginas também podem ser abertas diretamente em <https://vinistokes.github.io/autoconexoes-dobra-dobra/>.
 
 As duas animações mostram o **caso geral**, e não um exemplo particular: o retrato é construído a partir da forma da função de deslocamento obtida no Capítulo 3,
 
 - caso VV-A: Δ(x) = β + ℓx² − k(x − α)², com o pseudo-equilíbrio em θα;
 - caso VI: Δ(x) = β + ℓ(2α − x)² − kx², com a involução ρ<sub>Y</sub>(x) = 2α − x;
 
-com constantes fixas ℓ = −1 e k = −2 (de modo que L = ℓ − k = 1 > 0) e, no caso VV-A, θ = 0,45. Nesse modelo as cinco curvas de bifurcação coincidem com os termos principais das expansões dos teoremas, e as posições sobre Σ são comprimidas para caber na tela, de modo que o retrato é esquemático. As cores seguem as figuras da dissertação: Σ-policiclos críticos em vermelho, γ<sub>1</sub> em verde, γ<sub>2</sub> em violeta, γ<sub>3</sub> em laranja e ciclos ou conexões com deslize em azul.
+com constantes fixas ℓ = −1 e k = −2 (de modo que L = ℓ − k = 1 > 0) e, no caso VV-A, θ = 0,45. Nesse modelo as cinco curvas de bifurcação coincidem com os termos principais das expansões dos teoremas, e as posições sobre Σ são comprimidas para caber na tela, de modo que o retrato é esquemático. As cores seguem as figuras da dissertação: Σ-policiclos críticos em vermelho, γ<sub>1</sub> em verde, γ<sub>2</sub> em violeta, γ<sub>3</sub> em laranja e ciclos ou conexões com deslize em azul. O segmento entre as dobras aparece em ciano quando é a região deslizante Σ<sup>s</sup> e em rosa quando é a região de escape Σ<sup>e</sup>.
 
 A pasta `animacoes/fonte` contém o código das animações; `python3 gen.py vva vi` gera de novo os dois arquivos HTML a partir dele.
 
