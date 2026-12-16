@@ -20,7 +20,9 @@ plt.rcParams.update({
 })
 # cores do diagrama de bifurcação VI (BIFURCACAOVIreal/main.tex)
 COR = dict(orbita="#000000", fundo="#000000", critico="#C81E23", gamma1="#008000",
-           gamma2="#6C006C", gamma3="#E67300", desliza="#2355BE")
+           gamma2="#6C006C", gamma3="#E67300", desliza="#2355BE",
+           sigma_s="#008C9B", sigma_e="#D23C96")   # regiões: deslizante (ciano) e de escape (rosa)
+_CORSIG = [COR["sigma_s"]]   # cor do segmento entre as dobras no retrato atual
 LW_FUNDO, ALPHA_FUNDO, LW_ORB, LW_CICLO, LW_SIGMA, LW_DESLIZE = 0.45, 0.45, 0.95, 1.6, 0.85, 1.9
 CM = 1 / 2.54
 TAM_PAINEL = (0.47 * 15 * CM, 0.47 * 15 * CM * 0.78)
@@ -95,7 +97,7 @@ def seta_sigma(ax, lo, hi, larg_pol, escala=8.0, z=8):
     O fluxo deslizante aponta sempre para x crescente. Se cair num trecho colorido, herda a cor."""
     xl = ax.get_xlim(); L = 0.6 * escala / 72 / larg_pol * (xl[1] - xl[0])
     xm = 0.5 * (lo + hi); ponta = xm + 0.5 * L
-    cor = "black"
+    cor = _CORSIG[0]
     for u, v, c_ in _AZUL:
         u, v = min(u, v), max(u, v)
         for b, dentro_dir in ((v, -1), (u, +1)):          # ponta da seta cruzando a borda b do trecho
@@ -145,7 +147,8 @@ def desenha(ax, caso, a, b, esc, extra=None):
     ax.axhline(Y1, color="black", lw=0.5, ls=(0, (4, 3)), zorder=3)
     if abs(a) > 1e-12:
         lo, hi = min(0, a), max(0, a)
-        ax.plot([lo, hi], [0, 0], color="black", lw=LW_DESLIZE, zorder=4, solid_capstyle="butt")
+        _CORSIG[0] = COR["sigma_s"] if a < 0 else COR["sigma_e"]
+        ax.plot([lo, hi], [0, 0], color=_CORSIG[0], lw=LW_DESLIZE, zorder=4, solid_capstyle="butt")
     p0, pa = COR["orbita"], COR["orbita"]
     # estruturas coloridas
     if b > 0 and caso != "eixo_bp_vazio":
