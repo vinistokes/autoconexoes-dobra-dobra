@@ -63,7 +63,13 @@ COR = {
     "gamma2":  "#800080",    # violet : gamma_2
     "semi":    "#ff8000",    # orange : ciclo semiestável em beta_1
     "conexao": "#0000ff",    # blue   : ciclos deslizantes/escape e conexões
+    "deslize": "#008C9B",    # ciano  : região deslizante Sigma^s (corDeslize no TikZ)
+    "escape":  "#D23C96",    # rosa   : região de escape Sigma^e (corEscape no TikZ)
 }
+
+def cor_sigma(alpha):
+    """Cor do segmento entre as dobras: Sigma^s se alpha < 0, Sigma^e se alpha > 0."""
+    return COR["deslize"] if alpha < 0 else COR["escape"]
 LW_FUNDO = 0.45
 ALPHA_FUNDO = 0.45
 LW_ORB = 0.95
@@ -400,11 +406,11 @@ def desenha_retrato(ax, cid, alpha, beta, janela, extra=None, inset=True):
     ax.axhline(0.0, color="black", lw=LW_SIGMA, zorder=3)
     if abs(alpha) > 1e-10:
         a0, a1 = min(0.0, alpha), max(0.0, alpha)
-        ax.plot([a0, a1], [0, 0], color="black", lw=LW_DESLIZE, zorder=4,
+        ax.plot([a0, a1], [0, 0], color=cor_sigma(alpha), lw=LW_DESLIZE, zorder=4,
                 solid_capstyle="butt")
         sgn = +1 if alpha < 0 else -1      # deslize: sai de p^u; escape: vai para p^s
-        seta_sigma(ax, a0, p_eq, -sgn, "black")
-        seta_sigma(ax, p_eq, a1, +sgn, "black")
+        seta_sigma(ax, a0, p_eq, -sgn, cor_sigma(alpha))
+        seta_sigma(ax, p_eq, a1, +sgn, cor_sigma(alpha))
 
     # 3) órbitas pelas dobras (os dois ramos de cada uma)
     xa = np.linspace(0.0, q_X, 500)
@@ -494,10 +500,10 @@ def lupa(ax, cid, alpha, beta, x_e, est):
     zy = (-0.0010, 0.0024)
     p_eq = find_pseudo_eq(alpha, beta)
     axi.axhline(0.0, color="black", lw=LW_SIGMA, zorder=2)
-    axi.plot([0.0, alpha], [0, 0], color="black", lw=LW_DESLIZE, zorder=3,
+    axi.plot([0.0, alpha], [0, 0], color=cor_sigma(alpha), lw=LW_DESLIZE, zorder=3,
              solid_capstyle="butt")
-    seta_sigma(axi, 0.0, p_eq, +1, "black", escala=5.0)
-    seta_sigma(axi, p_eq, alpha, -1, "black", escala=5.0)
+    seta_sigma(axi, 0.0, p_eq, +1, cor_sigma(alpha), escala=5.0)
+    seta_sigma(axi, p_eq, alpha, -1, cor_sigma(alpha), escala=5.0)
     if cid == "R4":
         axi.plot([x_e, alpha], [0, 0], color=COR["conexao"], lw=LW_DESLIZE, zorder=4,
                  solid_capstyle="butt")
@@ -542,10 +548,10 @@ def lupa_v2(ax, cid, alpha, beta, x_e, est):
         axi.contour(Xg, Yg, Z, levels=np.linspace(Z.min(), Z.max(), 9)[1:-1], colors=COR["fundo"],
                     linewidths=LW_FUNDO, linestyles="solid", alpha=ALPHA_FUNDO, zorder=1)
     axi.axhline(0.0, color="black", lw=LW_SIGMA, zorder=2)
-    axi.plot([0.0, alpha], [0, 0], color="black", lw=LW_DESLIZE + 0.6, zorder=3, solid_capstyle="butt")
+    axi.plot([0.0, alpha], [0, 0], color=cor_sigma(alpha), lw=LW_DESLIZE + 0.6, zorder=3, solid_capstyle="butt")
     _p_salvo, _PSETA["p"] = _PSETA["p"], None   # na lupa, seta no meio de cada trecho
-    seta_sigma(axi, 0.0, p_eq, +1, "black", escala=7.0)
-    seta_sigma(axi, p_eq, alpha, -1, "black", escala=7.0)
+    seta_sigma(axi, 0.0, p_eq, +1, cor_sigma(alpha), escala=7.0)
+    seta_sigma(axi, p_eq, alpha, -1, cor_sigma(alpha), escala=7.0)
     _PSETA["p"] = _p_salvo
     if cid == "R4":
         axi.plot([x_e, alpha], [0, 0], color=COR["conexao"], lw=LW_DESLIZE + 0.6, zorder=8, solid_capstyle="butt")
@@ -641,8 +647,8 @@ def lupa_v3(ax, cid, alpha, beta):
     sgn = +1 if alpha < 0 else -1
     # (maiores que no retrato, para aparecerem sobre o traço grosso do segmento)
     _p_salvo, _PSETA["p"] = _PSETA["p"], None   # na lupa, seta no meio de cada trecho
-    seta_sigma(axi, a0, p_eq, -sgn, "black", escala=10.0)
-    seta_sigma(axi, p_eq, a1, +sgn, "black", escala=10.0)
+    seta_sigma(axi, a0, p_eq, -sgn, cor_sigma(alpha), escala=10.0)
+    seta_sigma(axi, p_eq, a1, +sgn, cor_sigma(alpha), escala=10.0)
     _PSETA["p"] = _p_salvo
     axi.set_xlim(*zx); axi.set_ylim(*zy)
     axi.set_xticks([]); axi.set_yticks([])
@@ -733,7 +739,7 @@ def lupa_v4(ax, cid, alpha, beta):
         # no meio do trecho, salvo se lá a seta encostar numa órbita: então o ponto livre mais próximo do meio
         xc = min(livres, key=lambda c: abs(c - meio)) if livres else max(cand, key=_folga)
         h = 0.5 * min(xc - lo, hi - xc)
-        seta_sigma(axi, xc - h, xc + h, dr, "black", escala=10.0)
+        seta_sigma(axi, xc - h, xc + h, dr, cor_sigma(alpha), escala=10.0)
     _PSETA["p"] = _p_salvo
     axi.set_xlim(*zx); axi.set_ylim(*zy)
     axi.set_xticks([]); axi.set_yticks([])
